@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Project</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        body { font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f9ff; margin: 0; }
+        button { padding: 20px 40px; font-size: 20px; background: #0284c7; color: white; border: none; border-radius: 12px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3); }
+        button:hover { background: #0369a1; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4); }
+        button:active { transform: translateY(0); }
+    </style>
+</head>
+<body>
+    <button onclick="downloadZip()">📥 הורד פרויקט מלא (מוכן ל-Vercel)</button>
+    <script>
+        async function downloadZip() {
+            const zip = new JSZip();
+
+            // 1. Root Configuration Files
+            zip.file("package.json", `{
+  "name": "call-agent-pro",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "lucide-react": "^0.344.0",
+    "recharts": "^2.12.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.64",
+    "@types/react-dom": "^18.2.21",
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.18",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.2.2",
+    "vite": "^5.1.6"
+  }
+}`);
+
+            zip.file("vercel.json", `{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}`);
+
+            zip.file("vite.config.ts", `import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [react()],
+})`);
+
+            zip.file("tsconfig.json", `{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}`);
+
+            // CLEAN Index.html without importmaps for production
+            zip.file("index.html", `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="https://lucide.dev/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CallAgent Pro - מערכת נציג</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Rubik', 'sans-serif'],
+            },
+            colors: {
+              slate: {
+                850: '#151e2e',
+                900: '#0f172a',
+              },
+              primary: {
+                50: '#f5f3ff',
+                100: '#ede9fe',
+                500: '#8b5cf6',
+                600: '#7c3aed',
+                700: '#6d28d9',
+              }
+            },
+            animation: {
+              'fade-in': 'fadeIn 0.5s ease-out',
+              'slide-up': 'slideUp 0.5s ease-out',
+              'pop': 'pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              slideUp: {
+                '0%': { opacity: '0', transform: 'translateY(20px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+              pop: {
+                '0%': { transform: 'scale(0.95)' },
+                '50%': { transform: 'scale(1.02)' },
+                '100%': { transform: 'scale(1)' },
+              }
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+      body {
+        font-family: 'Rubik', sans-serif;
+        background-color: #f8fafc;
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"><\/script>
+  </body>
+</html>`);
+
+            // 2. Main Logic Files
+            zip.file("index.tsx", `import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error("Could not find root element to mount to");
+}
+
+const root = ReactDOM.createRoot(rootElement);
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);`);
+
+            zip.file("App.tsx", `import React, { useState, useEffect } from 'react';
+import { Phone, Settings as SettingsIcon, Menu, X, LayoutDashboard, Clock } from 'lucide-react';
+import { ReportForm } from './components/ReportForm';
+import { Dashboard } from './components/Dashboard';
+import { Settings } from './components/Settings';
+import { storageService } from './services/storageService';
+import { sendToZapier } from './services/zapierService';
+import { calculateDailyStats } from './services/statsService';
+import { CallReport } from './types';
+
+type View = 'report' | 'stats' | 'settings';
+
+function App() {
+  const [currentView, setCurrentView] = useState<View>('report');
+  const [reports, setReports] = useState<CallReport[]>([]);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [autoReportStatus, setAutoReportStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadData();
+    const timer = setInterval(() => {
+      checkAndSendDailyReport();
+    }, 60000); 
+    return () => clearInterval(timer);
+  }, []);
+
+  const loadData = () => {
+    setReports(storageService.getReports());
+  };
+
+  const checkAndSendDailyReport = async () => {
+    const settings = storageService.getSettings();
+    if (!settings.zapierWebhookUrl || !settings.dailyReportTime) return;
+
+    const now = new Date();
+    const currentTime = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    const todayDateStr = now.toDateString();
+    const lastReportDate = storageService.getLastDailyReportDate();
+
+    if (currentTime === settings.dailyReportTime && lastReportDate !== todayDateStr) {
+       const currentReports = storageService.getReports();
+       const stats = calculateDailyStats(currentReports);
+       
+       if (stats && stats.total > 0) {
+         try {
+           const dailySummary = {
+             type: 'daily_summary',
+             agent_name: settings.agentName || 'לא הוגדר',
+             date: now.toLocaleDateString('he-IL'),
+             total_calls: stats.total,
+             total_sales: stats.closedTotal,
+             conversion_rate: \`\${stats.closedRate}%\`,
+             rejection_breakdown: stats.rejectionCounts,
+             top_rejection_reason: stats.mainDifficulty,
+             auto_generated: true
+           };
+
+           await sendToZapier(settings.zapierWebhookUrl, dailySummary);
+           storageService.setLastDailyReportDate(todayDateStr);
+           setAutoReportStatus(\`דוח יומי נשלח אוטומטית ב-\${currentTime}\`);
+           setTimeout(() => setAutoReportStatus(null), 5000);
+           
+         } catch (e) {
+           console.error('Auto report failed', e);
+         }
+       }
+    }
+  };
+
+  const navItems = [
+    { id: 'report', label: 'דיווח שיחה', icon: Phone },
+    { id: 'stats', label: 'דשבורד', icon: LayoutDashboard },
+    { id: 'settings', label: 'הגדרות', icon: SettingsIcon },
+  ];
+
+  const NavContent = () => (
+    <>
+      <div className="flex items-center space-x-3 space-x-reverse px-4 mb-10">
+        <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-primary-900/50">
+           <Phone className="text-white w-5 h-5" />
+        </div>
+        <div>
+          <h1 className="text-lg font-bold text-white tracking-wide">CallAgent</h1>
+          <p className="text-xs text-slate-400 font-medium">מערכת נציג v2.0</p>
+        </div>
+      </div>
+      <nav className="space-y-2 px-2">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = currentView === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => {
+                setCurrentView(item.id as View);
+                setMobileMenuOpen(false);
+              }}
+              className={\`group w-full flex items-center space-x-3 space-x-reverse px-4 py-3.5 rounded-xl transition-all duration-200 \${
+                isActive 
+                  ? 'bg-gradient-to-r from-primary-600 to-indigo-600 text-white shadow-md shadow-primary-900/20' 
+                  : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+              }\`}
+            >
+              <Icon className={\`w-5 h-5 transition-colors \${isActive ? 'text-white' : 'text-slate-500 group-hover:text-white'}\`} />
+              <span className="font-medium">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex font-sans">
+      {autoReportStatus && (
+        <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-[60] bg-emerald-600 text-white px-6 py-3 rounded-full shadow-2xl flex items-center animate-slide-up">
+           <Clock className="w-4 h-4 ml-2" />
+           <span className="font-medium text-sm">{autoReportStatus}</span>
+        </div>
+      )}
+      <aside className="hidden md:flex flex-col w-72 bg-slate-900 h-screen fixed right-0 top-0 p-6 z-50 shadow-2xl">
+        <NavContent />
+        <div className="mt-auto pt-6 border-t border-slate-800">
+          <div className="bg-slate-800/50 rounded-xl p-4">
+             <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-slate-300">יעד יומי</span>
+                <span className="text-xs text-primary-400">85%</span>
+             </div>
+             <div className="w-full bg-slate-700 rounded-full h-1.5">
+               <div className="bg-primary-500 h-1.5 rounded-full w-[85%]"></div>
+             </div>
+          </div>
+        </div>
+      </aside>
+      <div className="md:hidden fixed top-0 w-full bg-slate-900 z-40 px-4 py-3 flex items-center justify-between shadow-md">
+        <div className="flex items-center space-x-3 space-x-reverse">
+          <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-indigo-600 rounded-lg flex items-center justify-center">
+             <Phone className="text-white w-4 h-4" />
+          </div>
+          <span className="font-bold text-white text-lg">CallAgent</span>
+        </div>
+        <button 
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="p-2 rounded-lg text-slate-300 hover:bg-slate-800 transition-colors"
+        >
+          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+      </div>
+      {mobileMenuOpen && (
+        <div className="md:hidden fixed inset-0 bg-black/60 z-50 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)}>
+           <div className="bg-slate-900 w-72 h-full p-6 shadow-2xl animate-slide-up" onClick={e => e.stopPropagation()}>
+              <NavContent />
+           </div>
+        </div>
+      )}
+      <main className="flex-1 md:mr-72 p-4 md:p-10 pt-20 md:pt-10 overflow-y-auto">
+        <div className="max-w-6xl mx-auto">
+          <header className="mb-10 flex flex-col md:flex-row md:items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-slate-800">
+                {navItems.find(i => i.id === currentView)?.label}
+              </h1>
+              <p className="text-slate-500 mt-1 text-lg">
+                {currentView === 'report' && 'מלא את פרטי השיחה האחרונה'}
+                {currentView === 'stats' && 'סקירה כללית של הביצועים'}
+                {currentView === 'settings' && 'הגדרות מערכת'}
+              </p>
+            </div>
+            <div className="hidden md:flex items-center bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-100 text-slate-600 text-sm font-medium">
+               <span>{new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+            </div>
+          </header>
+          <div className="animate-fade-in">
+            {currentView === 'report' && (
+              <ReportForm onSave={loadData} />
+            )}
+            {currentView === 'stats' && (
+              <Dashboard reports={reports} onReset={loadData} />
+            )}
+            {currentView === 'settings' && (
+              <Settings />
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default App;`);
+
+            zip.file("types.ts", `export type RejectionReason = 'no_credit' | 'no_money' | 'not_interested' | 'other';
+
+export interface CallReport {
+  id: string;
+  agent_name?: string;
+  donation_closed: boolean;
+  rejection_reason: RejectionReason | null;
+  timestamp: string;
+}
+
+export interface AppSettings {
+  zapierWebhookUrl: string;
+  agentName: string;
+  dailyReportTime: string; // Format "HH:MM"
+}
+
+export interface ChartData {
+  name: string;
+  value: number;
+  fill: string;
+  [key: string]: any;
+}
+
+export interface DailyStats {
+  total: number;
+  closedRate: string;
+  chartData: ChartData[];
+  mainDifficulty: string;
+  failedTotal: number;
+  closedTotal: number;
+  rejectionCounts: Record<RejectionReason, number>;
+}
+
+export const REJECTION_LABELS: Record<RejectionReason, string> = {
+  no_credit: 'אין אשראי',
+  no_money: 'אין לי כסף',
+  not_interested: 'לא מעוניין',
+  other: 'אחר'
+};`);
+
+            // 3. Components
+            const components = zip.folder("components");
+            components.file("ReportForm.tsx", `import React, { useState } from 'react';
+import { Save, AlertCircle, Check, X, PhoneCall, HelpCircle, ArrowRight } from 'lucide-react';
+import { Card } from './ui/Card';
+import { storageService } from '../services/storageService';
+import { sendToZapier } from '../services/zapierService';
+import { CallReport, RejectionReason, REJECTION_LABELS } from '../types';
+
+interface ReportFormProps {
+  onSave: () => void;
+}
+
+export const ReportForm: React.FC<ReportFormProps> = ({ onSave }) => {
+  const [loading, setLoading] = useState(false);
+  const [donationClosed, setDonationClosed] = useState<boolean | null>(null);
+  const [selectedReason, setSelectedReason] = useState<RejectionReason | null>(null);
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const isFormValid = () => {
+    if (donationClosed === null) return false;
+    if (donationClosed === false && !selectedReason) return false;
+    return true;
+  };
+
+  const getButtonText = () => {
+    if (loading) return 'מעבד נתונים...';
+    if (donationClosed === null) return 'נא לבחור סטטוס שיחה';
+    if (donationClosed === false && !selectedReason) return 'נא לבחור סיבת סירוב';
+    return 'שמור דיווח';
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!isFormValid()) return;
+
+    setLoading(true);
+    setMessage(null);
+
+    const settings = storageService.getSettings();
+
+    const newReport: CallReport = {
+      id: crypto.randomUUID(),
+      agent_name: settings.agentName || 'לא הוגדר',
+      donation_closed: donationClosed!,
+      rejection_reason: donationClosed ? null : selectedReason,
+      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
+    };
+
+    try {
+      storageService.saveReport(newReport);
+      
+      if (settings.zapierWebhookUrl) {
+        const { id, ...zapierData } = newReport;
+        await sendToZapier(settings.zapierWebhookUrl, {
+            type: 'single_call',
+            ...zapierData
+        });
+      }
+
+      setMessage({ type: 'success', text: 'הדיווח נקלט בהצלחה!' });
+      
+      setTimeout(() => {
+        setDonationClosed(null);
+        setSelectedReason(null);
+        setMessage(null);
+        onSave();
+      }, 1500);
+
+    } catch (error) {
+      setMessage({ type: 'error', text: 'אירעה שגיאה בשמירת הנתונים.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const reasons: RejectionReason[] = ['no_credit', 'no_money', 'not_interested', 'other'];
+
+  return (
+    <div className="max-w-3xl mx-auto animate-slide-up">
+      <Card title="דיווח שיחה" icon={<PhoneCall className="w-5 h-5" />}>
+        <form onSubmit={handleSubmit} className="space-y-8">
+          
+          {/* Donation Status Toggle */}
+          <div>
+            <label className="block text-sm font-semibold text-slate-500 mb-4 uppercase tracking-wider">סטטוס שיחה</label>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <button
+                type="button"
+                onClick={() => {
+                  setDonationClosed(true);
+                  setSelectedReason(null);
+                  setMessage(null);
+                }}
+                className={\`group relative overflow-hidden flex flex-col items-center justify-center p-8 rounded-2xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-sm \${
+                  donationClosed === true
+                    ? 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-200 ring-4 ring-emerald-100'
+                    : 'bg-white border-2 border-slate-100 text-slate-400 hover:border-emerald-200 hover:bg-emerald-50'
+                }\`}
+              >
+                <div className={\`w-14 h-14 rounded-full flex items-center justify-center mb-4 transition-colors \${
+                  donationClosed === true ? 'bg-white/20' : 'bg-slate-100 group-hover:bg-emerald-100'
+                }\`}>
+                  <Check className={\`w-7 h-7 \${donationClosed === true ? 'text-white' : 'text-slate-400 group-hover:text-emerald-500'}\`} />
+                </div>
+                <span className="font-bold text-xl">התרומה נסגרה!</span>
+                <span className={\`text-sm mt-1 \${donationClosed === true ? 'text-emerald-100' : 'text-slate-400'}\`}>הצלחה</span>
+                
+                {donationClosed === true && (
+                   <div className="absolute inset-0 border-4 border-white/20 rounded-2xl animate-pulse"></div>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDonationClosed(false);
+                  setMessage(null);
+                }}
+                className={\`group relative overflow-hidden flex flex-col items-center justify-center p-8 rounded-2xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-sm \${
+                  donationClosed === false
+                    ? 'bg-gradient-to-br from-rose-400 to-rose-600 text-white shadow-lg shadow-rose-200 ring-4 ring-rose-100'
+                    : 'bg-white border-2 border-slate-100 text-slate-400 hover:border-rose-200 hover:bg-rose-50'
+                }\`}
+              >
+                <div className={\`w-14 h-14 rounded-full flex items-center justify-center mb-4 transition-colors \${
+                   donationClosed === false ? 'bg-white/20' : 'bg-slate-100 group-hover:bg-rose-100'
+                }\`}>
+                  <X className={\`w-7 h-7 \${donationClosed === false ? 'text-white' : 'text-slate-400 group-hover:text-rose-500'}\`} />
+                </div>
+                <span className="font-bold text-xl">לא נסגרה</span>
+                <span className={\`text-sm mt-1 \${donationClosed === false ? 'text-rose-100' : 'text-slate-400'}\`}>פספוס</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Rejection Reasons Grid (Animate Height) */}
+          <div className={\`transition-all duration-500 ease-in-out overflow-hidden \${donationClosed === false ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}\`}>
+            <label className="block text-sm font-semibold text-slate-500 mb-4 uppercase tracking-wider flex items-center">
+              <HelpCircle className="w-4 h-4 ml-1" />
+              סיבת אי-סגירה
+            </label>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {reasons.map((reason) => (
+                <button
+                  key={reason}
+                  type="button"
+                  onClick={() => setSelectedReason(reason)}
+                  className={\`relative py-4 px-2 rounded-xl font-medium text-sm transition-all duration-200 flex flex-col items-center justify-center gap-2 \${
+                    selectedReason === reason
+                      ? 'bg-slate-800 text-white shadow-lg shadow-slate-200 scale-105 ring-2 ring-slate-400'
+                      : 'bg-slate-50 text-slate-600 hover:bg-white hover:shadow-md border border-transparent hover:border-slate-200'
+                  }\`}
+                >
+                  <span className={\`w-2 h-2 rounded-full \${selectedReason === reason ? 'bg-rose-400' : 'bg-slate-300'}\`}></span>
+                  {REJECTION_LABELS[reason]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {message && (
+            <div className={\`p-4 rounded-xl flex items-center animate-fade-in \${message.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-rose-50 text-rose-700 border border-rose-100'}\`}>
+              {message.type === 'success' ? <Check className="w-5 h-5 ml-2" /> : <AlertCircle className="w-5 h-5 ml-2" />}
+              <span className="font-medium">{message.text}</span>
+            </div>
+          )}
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={!isFormValid() || loading}
+              className={\`
+                w-full py-4 rounded-xl font-bold text-lg shadow-lg transition-all duration-300 transform flex items-center justify-center
+                \${!isFormValid() || loading
+                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none' 
+                  : 'bg-gradient-to-r from-primary-600 to-indigo-600 text-white hover:from-primary-500 hover:to-indigo-500 hover:scale-[1.01] hover:shadow-primary-200'}
+              \`}
+            >
+              {loading && <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin ml-3" />}
+              {getButtonText()}
+              {isFormValid() && !loading && <ArrowRight className="w-5 h-5 mr-2 opacity-80" />}
+            </button>
+          </div>
+        </form>
+      </Card>
+    </div>
+  );
+};`);
+
+            components.file("Dashboard.tsx", `import React, { useMemo, useState } from 'react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import { TrendingUp, AlertTriangle, CheckCircle, PieChart as PieChartIcon, Activity, Send, Trash2 } from 'lucide-react';
+import { Card } from './ui/Card';
+import { storageService } from '../services/storageService';
+import { sendToZapier } from '../services/zapierService';
+import { CallReport } from '../types';
+import { calculateDailyStats } from '../services/statsService';
+
+interface DashboardProps {
+  reports: CallReport[];
+  onReset: () => void;
+}
+
+const COLORS = ['#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#10b981'];
+
+export const Dashboard: React.FC<DashboardProps> = ({ reports, onReset }) => {
+  const [sendingReport, setSendingReport] = useState(false);
+  const [reportSentMsg, setReportSentMsg] = useState('');
+
+  const stats = useMemo(() => {
+    const data = calculateDailyStats(reports);
+    if (data) {
+        data.chartData = data.chartData.map((item, index) => ({
+            ...item,
+            fill: COLORS[index % COLORS.length]
+        }));
+    }
+    return data;
+  }, [reports]);
+
+  const handleSendDailyReport = async () => {
+    if (!stats) return;
+    
+    setSendingReport(true);
+    const settings = storageService.getSettings();
+
+    if (!settings.zapierWebhookUrl) {
+      alert('נא להגדיר כתובת Zapier בהגדרות');
+      setSendingReport(false);
+      return;
+    }
+
+    const dailySummary = {
+        type: 'daily_summary',
+        agent_name: settings.agentName || 'לא הוגדר',
+        date: new Date().toLocaleDateString('he-IL'),
+        total_calls: stats.total,
+        total_sales: stats.closedTotal,
+        conversion_rate: \`\${stats.closedRate}%\`,
+        rejection_breakdown: stats.rejectionCounts,
+        top_rejection_reason: stats.mainDifficulty
+    };
+
+    try {
+        await sendToZapier(settings.zapierWebhookUrl, dailySummary);
+        setReportSentMsg('הדוח היומי נשלח לבוט בהצלחה!');
+        storageService.setLastDailyReportDate(new Date().toDateString());
+        setTimeout(() => setReportSentMsg(''), 4000);
+    } catch (e) {
+        alert('שגיאה בשליחת הדוח');
+    } finally {
+        setSendingReport(false);
+    }
+  };
+
+  if (!stats) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] text-slate-400 bg-white rounded-3xl border border-slate-100 shadow-sm animate-fade-in">
+        <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6">
+          <Activity className="w-10 h-10 text-slate-300" />
+        </div>
+        <h3 className="text-xl font-bold text-slate-600 mb-2">אין נתונים להצגה</h3>
+        <p className="text-sm">התחל לדווח על שיחות והנתונים יופיעו כאן באופן אוטומטי</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8 animate-slide-up">
+      
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="relative overflow-hidden bg-gradient-to-br from-violet-600 to-indigo-700 text-white rounded-2xl p-6 shadow-xl shadow-indigo-200">
+          <div className="absolute top-0 right-0 p-4 opacity-10">
+            <CheckCircle className="w-24 h-24 transform translate-x-4 -translate-y-4" />
+          </div>
+          <p className="text-indigo-100 text-sm font-medium mb-1">אחוז סגירה</p>
+          <div className="flex items-baseline">
+            <h2 className="text-4xl font-bold">{stats.closedRate}%</h2>
+            <span className="text-sm text-indigo-200 mr-2">הצלחה</span>
+          </div>
+          <div className="mt-4 w-full bg-white/20 rounded-full h-1.5">
+            <div 
+              className="bg-white h-1.5 rounded-full transition-all duration-1000" 
+              style={{ width: \`\${stats.closedRate}%\` }}
+            ></div>
+          </div>
+        </div>
+
+        <div className="relative overflow-hidden bg-gradient-to-br from-rose-500 to-orange-600 text-white rounded-2xl p-6 shadow-xl shadow-rose-200">
+           <div className="absolute top-0 right-0 p-4 opacity-10">
+            <AlertTriangle className="w-24 h-24 transform translate-x-4 -translate-y-4" />
+          </div>
+          <p className="text-rose-100 text-sm font-medium mb-1">הסירוב הנפוץ</p>
+          <h2 className="text-3xl font-bold truncate mt-1">{stats.mainDifficulty}</h2>
+          <p className="text-xs text-rose-100 mt-2 opacity-80">דורש תשומת לב לשיפור</p>
+        </div>
+
+        <div className="relative overflow-hidden bg-white border border-slate-100 text-slate-800 rounded-2xl p-6 shadow-lg shadow-slate-100">
+          <div className="absolute top-0 right-0 p-4 opacity-5">
+            <TrendingUp className="w-24 h-24 transform translate-x-4 -translate-y-4" />
+          </div>
+          <p className="text-slate-500 text-sm font-medium mb-1">סה"כ שיחות היום</p>
+          <h2 className="text-4xl font-bold text-slate-800">{stats.total}</h2>
+          <div className="flex space-x-3 space-x-reverse mt-4 text-sm">
+             <span className="text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md font-medium">{stats.closedTotal} סגירות</span>
+             <span className="text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md font-medium">{stats.failedTotal} סירובים</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <Card title="התפלגות סיבות סירוב" icon={<PieChartIcon className="w-5 h-5"/>} className="lg:col-span-2 min-h-[450px]">
+          {stats.chartData.length > 0 ? (
+            <div className="h-80 w-full relative" dir="ltr">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={stats.chartData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={80}
+                    outerRadius={110}
+                    paddingAngle={4}
+                    dataKey="value"
+                    stroke="none"
+                  >
+                    {stats.chartData.map((entry, index) => (
+                      <Cell key={\`cell-\${index}\`} fill={entry.fill || COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip 
+                    contentStyle={{ 
+                      borderRadius: '12px', 
+                      border: 'none', 
+                      boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                      padding: '12px'
+                    }}
+                    itemStyle={{ color: '#1e293b', fontWeight: 600 }}
+                  />
+                  <Legend 
+                    verticalAlign="bottom" 
+                    height={36} 
+                    iconType="circle"
+                    formatter={(value) => <span className="text-slate-600 font-medium ml-2">{value}</span>}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-8">
+                <span className="text-3xl font-bold text-slate-800">{stats.failedTotal}</span>
+                <span className="text-xs text-slate-400 font-medium uppercase tracking-wider">סירובים</span>
+              </div>
+            </div>
+          ) : (
+             <div className="h-80 flex flex-col items-center justify-center text-slate-400">
+               <CheckCircle className="w-16 h-16 mb-4 text-emerald-100" />
+               <p className="text-lg font-medium text-emerald-600">אין סירובים להצגה</p>
+               <p className="text-sm">ביצועים מושלמים!</p>
+             </div>
+          )}
+        </Card>
+
+        <div className="space-y-6">
+           <Card title="דוח סוף יום" className="bg-gradient-to-br from-slate-800 to-slate-900 text-white border-none shadow-2xl">
+              <p className="text-slate-300 text-sm mb-6 leading-relaxed">
+                  הדוח היומי מוגדר להישלח אוטומטית בשעה שנבחרה בהגדרות. ניתן גם לשלוח ידנית כעת.
+              </p>
+              
+              <button
+                onClick={handleSendDailyReport}
+                disabled={sendingReport}
+                className="w-full flex items-center justify-center px-4 py-3 bg-primary-500 hover:bg-primary-600 text-white rounded-xl transition-all duration-200 shadow-lg shadow-primary-900/50"
+              >
+                {sendingReport ? (
+                    <span className="flex items-center"><Activity className="animate-spin w-4 h-4 ml-2"/> שולח...</span>
+                ) : (
+                    <span className="flex items-center font-bold"><Send className="w-4 h-4 ml-2"/> שלח עכשיו ידנית</span>
+                )}
+              </button>
+              {reportSentMsg && (
+                  <p className="text-emerald-400 text-xs text-center mt-3 animate-fade-in font-bold">{reportSentMsg}</p>
+              )}
+           </Card>
+
+           <Card title="אזור ניהול">
+              <div className="flex flex-col h-full justify-between">
+                <div>
+                  <p className="text-slate-600 mb-6 leading-relaxed text-sm">
+                    סיום יום עבודה? נקה את הנתונים המקומיים כדי להתחיל מחר דף חדש ונקי.
+                  </p>
+                  
+                  <button
+                    onClick={onReset}
+                    className="w-full flex items-center justify-center px-4 py-3 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl transition-all duration-200 border border-rose-100"
+                  >
+                    <Trash2 className="w-4 h-4 ml-2" />
+                    <span className="font-bold">איפוס נתונים</span>
+                  </button>
+                </div>
+              </div>
+            </Card>
+        </div>
+      </div>
+    </div>
+  );
+};`);
+
+            components.file("Settings.tsx", `import React, { useState, useEffect } from 'react';
+import { Card } from './ui/Card';
+import { storageService } from '../services/storageService';
+import { sendToZapier } from '../services/zapierService';
+import { Save, Webhook, User, Clock, Activity, CheckCircle, AlertCircle } from 'lucide-react';
+
+export const Settings: React.FC = () => {
+  const [webhookUrl, setWebhookUrl] = useState('');
+  const [agentName, setAgentName] = useState('');
+  const [dailyReportTime, setDailyReportTime] = useState('17:00');
+  const [saved, setSaved] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testStatus, setTestStatus] = useState<'idle' | 'success' | 'error'>('idle');
+
+  useEffect(() => {
+    const settings = storageService.getSettings();
+    if (settings.zapierWebhookUrl) setWebhookUrl(settings.zapierWebhookUrl);
+    if (settings.agentName) setAgentName(settings.agentName);
+    if (settings.dailyReportTime) setDailyReportTime(settings.dailyReportTime);
+  }, []);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    storageService.saveSettings({ 
+      zapierWebhookUrl: webhookUrl,
+      agentName: agentName,
+      dailyReportTime: dailyReportTime
+    });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
+  };
+
+  const handleTestConnection = async () => {
+    if (!webhookUrl) return;
+    setTesting(true);
+    setTestStatus('idle');
+    try {
+        await sendToZapier(webhookUrl, {
+            type: 'test_connection',
+            message: 'בדיקת תקשורת מוצלחת מהמערכת - CallAgent Pro',
+            agent: agentName || 'נציג לא מוגדר',
+            timestamp: new Date().toISOString()
+        });
+        setTestStatus('success');
+        setTimeout(() => setTestStatus('idle'), 4000);
+    } catch (e) {
+        setTestStatus('error');
+    } finally {
+        setTesting(false);
+    }
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto animate-slide-up">
+      <Card title="הגדרות מערכת">
+        <form onSubmit={handleSave} className="space-y-8">
+          <div className="border-b border-slate-100 pb-6">
+             <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">פרטי נציג</h3>
+             <div className="space-y-4">
+               <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center">
+                    <User className="w-4 h-4 ml-2 text-primary-500" />
+                    שם הנציג
+                  </label>
+                  <input
+                    type="text"
+                    value={agentName}
+                    onChange={(e) => setAgentName(e.target.value)}
+                    placeholder="לדוגמה: יוסי כהן"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
+                  />
+               </div>
+             </div>
+          </div>
+          <div className="border-b border-slate-100 pb-6">
+             <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">אוטומציה</h3>
+             <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center">
+                  <Clock className="w-4 h-4 ml-2 text-primary-500" />
+                  שעת דוח יומי אוטומטי
+                </label>
+                <input
+                  type="time"
+                  value={dailyReportTime}
+                  onChange={(e) => setDailyReportTime(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-left dir-ltr"
+                />
+                <p className="text-xs text-slate-500 mt-2">
+                  המערכת תשלח אוטומטית סיכום יומי ל-Zapier בשעה זו (אם האפליקציה פתוחה).
+                </p>
+             </div>
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">אינטגרציות</h3>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center">
+                <Webhook className="w-4 h-4 ml-2 text-primary-500" />
+                כתובת Webhook של Zapier
+              </label>
+              <input
+                type="url"
+                value={webhookUrl}
+                onChange={(e) => setWebhookUrl(e.target.value)}
+                placeholder="https://hooks.zapier.com/hooks/catch/..."
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none dir-ltr text-left"
+                dir="ltr"
+              />
+              <div className="flex items-center justify-between mt-3">
+                  <p className="text-xs text-slate-500">
+                    משמש לשליחת דיווחים בזמן אמת וסיכום יומי.
+                  </p>
+                  <div className="flex items-center">
+                    {testStatus === 'success' && <span className="text-xs text-emerald-600 ml-3 flex items-center font-bold animate-fade-in"><CheckCircle className="w-3 h-3 ml-1"/> תקין!</span>}
+                    {testStatus === 'error' && <span className="text-xs text-rose-600 ml-3 flex items-center font-bold animate-fade-in"><AlertCircle className="w-3 h-3 ml-1"/> שגיאה</span>}
+                    <button
+                        type="button"
+                        onClick={handleTestConnection}
+                        disabled={!webhookUrl || testing}
+                        className="text-xs px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg font-medium transition-colors disabled:opacity-50 flex items-center"
+                    >
+                        {testing ? <Activity className="w-3 h-3 animate-spin"/> : 'בדוק חיבור'}
+                    </button>
+                  </div>
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-end pt-4">
+            <button
+              type="submit"
+              className={\`flex items-center px-8 py-3 rounded-xl text-white font-medium transition-all transform hover:scale-105 shadow-lg \${saved ? 'bg-emerald-500 hover:bg-emerald-600 shadow-emerald-200' : 'bg-primary-600 hover:bg-primary-700 shadow-primary-200'}\`}
+            >
+              <Save className="w-4 h-4 ml-2" />
+              {saved ? 'ההגדרות נשמרו!' : 'שמור הגדרות'}
+            </button>
+          </div>
+        </form>
+      </Card>
+    </div>
+  );
+};`);
+
+            // 4. UI Components
+            const ui = components.folder("ui");
+            ui.file("Card.tsx", `import React from 'react';
+
+interface CardProps {
+  children: React.ReactNode;
+  className?: string;
+  title?: string;
+  icon?: React.ReactNode;
+}
+
+export const Card: React.FC<CardProps> = ({ children, className = '', title, icon }) => {
+  return (
+    <div className={\`bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 overflow-hidden transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] \${className}\`}>
+      {title && (
+        <div className="px-6 py-5 border-b border-slate-50 flex items-center space-x-3 space-x-reverse">
+          {icon && <div className="text-primary-500">{icon}</div>}
+          <h3 className="text-lg font-bold text-slate-800">{title}</h3>
+        </div>
+      )}
+      <div className="p-6">
+        {children}
+      </div>
+    </div>
+  );
+};`);
+
+            // 5. Services
+            const services = zip.folder("services");
+            services.file("storageService.ts", `import { CallReport, AppSettings } from '../types';
+
+const REPORTS_KEY = 'call_agent_reports';
+const SETTINGS_KEY = 'call_agent_settings';
+const LAST_REPORT_DATE_KEY = 'call_agent_last_daily_report';
+
+export const storageService = {
+  getReports: (): CallReport[] => {
+    try {
+      const data = localStorage.getItem(REPORTS_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch (e) {
+      console.error('Failed to parse reports', e);
+      return [];
+    }
+  },
+
+  saveReport: (report: CallReport): CallReport[] => {
+    const current = storageService.getReports();
+    const updated = [...current, report];
+    localStorage.setItem(REPORTS_KEY, JSON.stringify(updated));
+    return updated;
+  },
+
+  clearReports: (): void => {
+    localStorage.removeItem(REPORTS_KEY);
+  },
+
+  getSettings: (): AppSettings => {
+    try {
+      const data = localStorage.getItem(SETTINGS_KEY);
+      const parsed = data ? JSON.parse(data) : {};
+      return {
+        zapierWebhookUrl: parsed.zapierWebhookUrl || '',
+        agentName: parsed.agentName || '',
+        dailyReportTime: parsed.dailyReportTime || '17:00'
+      };
+    } catch (e) {
+      return { zapierWebhookUrl: '', agentName: '', dailyReportTime: '17:00' };
+    }
+  },
+
+  saveSettings: (settings: AppSettings): void => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  },
+
+  getLastDailyReportDate: (): string | null => {
+    return localStorage.getItem(LAST_REPORT_DATE_KEY);
+  },
+
+  setLastDailyReportDate: (dateStr: string): void => {
+    localStorage.setItem(LAST_REPORT_DATE_KEY, dateStr);
+  }
+};`);
+            services.file("zapierService.ts", `import { CallReport } from '../types';
+
+export const sendToZapier = async (webhookUrl: string, data: Record<string, any>) => {
+  if (!webhookUrl) return;
+
+  try {
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+    
+    if (!response.ok) {
+        console.warn("Zapier request might have failed or is opaque.");
+    }
+  } catch (error) {
+    console.error("Error sending to Zapier:", error);
+  }
+};`);
+            services.file("statsService.ts", `import { CallReport, DailyStats, REJECTION_LABELS, RejectionReason } from '../types';
+
+const REJECTION_KEYS: RejectionReason[] = ['no_credit', 'no_money', 'not_interested', 'other'];
+
+export const calculateDailyStats = (reports: CallReport[]): DailyStats | null => {
+  if (reports.length === 0) return null;
+
+  const total = reports.length;
+  const closed = reports.filter(r => r.donation_closed).length;
+  const closedRate = total > 0 ? ((closed / total) * 100).toFixed(0) : '0';
+
+  const failedReports = reports.filter(r => !r.donation_closed && r.rejection_reason);
+  
+  const counts: Record<RejectionReason, number> = {
+    no_credit: 0,
+    no_money: 0,
+    not_interested: 0,
+    other: 0
+  };
+
+  failedReports.forEach(r => {
+    if (r.rejection_reason && counts[r.rejection_reason] !== undefined) {
+      counts[r.rejection_reason]++;
+    }
+  });
+
+  const chartData = REJECTION_KEYS.map(key => ({
+    name: REJECTION_LABELS[key],
+    value: counts[key],
+    fill: '' // Will be assigned in component
+  })).filter(item => item.value > 0);
+
+  let mainDifficulty = 'אין נתונים';
+  let maxCount = 0;
+
+  Object.entries(counts).forEach(([key, count]) => {
+    if (count > maxCount) {
+      maxCount = count;
+      mainDifficulty = REJECTION_LABELS[key as RejectionReason];
+    }
+  });
+
+  return {
+    total,
+    closedRate,
+    chartData,
+    mainDifficulty,
+    failedTotal: failedReports.length,
+    closedTotal: closed,
+    rejectionCounts: counts
+  };
+};`);
+
+            // Generate ZIP
+            const content = await zip.generateAsync({type:"blob"});
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(content);
+            link.download = "call-agent-pro-vercel.zip";
+            link.click();
+        }
+    </script>
+</body>
+</html>
